@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>JELAS Admin</title><link rel="manifest" href="/admin.webmanifest"><meta name="theme-color" content="#2E2478">
+<link rel="icon" type="image/png" href="/icon-192.png"><link rel="apple-touch-icon" href="/icon-192.png">
+<style>body{margin:0;font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;color:#555;background:#fff}</style></head>
+<body><p id="w">Memuat JELAS Admin…</p>
+<script>
+/* JELAS Admin: alamat terpisah dari aplikasi murid/guru/orang tua (login tidak tercampur).
+   Isi aplikasinya diambil langsung dari jelajahkelas.github.io, jadi selalu ikut versi terbaru. */
+window.ADMIN_WEB=1;
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(function(){});
+var SRC='https://jelajahkelas.github.io/',ME=location.origin;
+fetch(SRC+'index.html',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(h){
+  h=h.replace(/<head([^>]*)>/i,'<head$1><base href="'+SRC+'"><script>window.ADMIN_WEB=1<\/script>')
+   .replace(/<link[^>]+rel="manifest"[^>]*>/i,'<link rel="manifest" href="'+ME+'/admin.webmanifest">')
+   .replace(/<meta name="theme-color"[^>]*>/i,'<meta name="theme-color" content="#2E2478">')
+   .replace(/<link rel="apple-touch-icon"[^>]*>/i,'<link rel="apple-touch-icon" href="'+ME+'/icon-192.png">')
+   .replace(/<link rel="icon"[^>]*>/gi,'').replace(/<head([^>]*)>/i,'<head$1><link rel="icon" type="image/png" href="'+ME+'/icon-192.png">')
+   .replace(/<title>[^<]*<\/title>/i,'<title>JELAS Admin</title>');
+  document.open();document.write(h);document.close();
+}).catch(function(){document.getElementById('w').textContent='JELAS Admin gagal dimuat. Periksa internet, lalu muat ulang.'});
+</script></body></html>
