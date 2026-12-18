@@ -1,6 +1,6 @@
 // JELAS Admin: semua berkas aplikasi disimpan di HP supaya cepat dibuka.
 // Data admin (Firestore, login) selalu dari internet dan tidak disimpan di sini.
-const C = 'jelasadmin-v2', SRC = 'https://jelajahkelas.github.io';
+const C = 'jelasadmin-v3', SRC = 'https://jelajahkelas.github.io';
 self.addEventListener('install', e => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())));
@@ -14,6 +14,18 @@ async function swr(e, req, key) {
     .then(r => { if (okR(r)) put(key || req, r.clone()); return r; });
   if (hit) { e.waitUntil(net.catch(() => {})); return hit; }
   return net.catch(() => Response.error());
+}
+// halaman utama aplikasi: utamakan versi terbaru dari internet; kalau lambat (>3 dtk) atau offline, pakai salinan di HP
+async function fresh(e, req) {
+  const c = await caches.open(C);
+  const net = fetch(req.url, { cache: 'no-cache', mode: 'cors', credentials: 'omit' })
+    .then(r => { if (okR(r)) put(req, r.clone()); return r; });
+  e.waitUntil(net.catch(() => {}));
+  const late = new Promise(res => setTimeout(() => res(null), 3000));
+  const r = await Promise.race([net.catch(() => null), late]);
+  if (r && okR(r)) return r;
+  const hit = await c.match(req, { ignoreVary: true });
+  return hit || net;
 }
 // berkas bernomor versi (?v=): tidak pernah berubah, ambil dari HP; versi lama dihapus
 async function first(req) {
@@ -33,6 +45,7 @@ self.addEventListener('fetch', e => {
   if (req.mode === 'navigate') { if (u.origin === location.origin) e.respondWith(swr(e, req, '/')); return; }
   if (u.origin === SRC) {
     if (u.pathname.startsWith('/vid/') || u.pathname.startsWith('/sounds/')) return;
+    if (u.pathname === '/index.html' || u.pathname === '/') { e.respondWith(fresh(e, req)); return; }
     if (/[?&]v=/.test(u.search)) e.respondWith(first(req).catch(() => caches.match(req)));
     else e.respondWith(swr(e, req));
     return;
